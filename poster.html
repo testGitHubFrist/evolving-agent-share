@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会自己长规矩的 AI 助手 · 体系全景 · CC BY 4.0</title>
+<script>
+/* flat 模式（截图/打印用）：跳过入场动画，元素直接可见 */
+if (location.search.indexOf('flat') >= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('no-anim');
+}
+</script>
+<style>
+  :root {
+    --bg: #07090F;
+    --band: rgba(255, 255, 255, 0.025);
+    --card: rgba(255, 255, 255, 0.03);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-soft: rgba(255, 255, 255, 0.06);
+    --ink: #E8EDF5;
+    --ink-2: #B9C3D4;
+    --ink-3: #8C98AC;
+    --ink-4: #5F6B7E;
+    --gold: #F0B429;
+    --gold-dim: rgba(240, 180, 41, 0.45);
+    --teal: #2DD4BF;
+    --teal-dim: rgba(45, 212, 191, 0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1100px 460px at 50% -80px, rgba(240, 180, 41, 0.07), transparent 70%),
+      var(--bg);
+    -webkit-font-smoothing: antialiased;
+  }
+  #viewport { position: relative; width: 100%; }
+  #stage {
+    position: absolute; top: 0; left: 0;
+    width: 1600px;
+    transform-origin: top left;
+    padding: 0 80px 72px;
+  }
+
+  /* ---------- 通用 ---------- */
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .rule { height: 1px; background: var(--line); }
+
+  .sec { margin-top: 92px; }
+  .sec-head { display: flex; align-items: baseline; gap: 18px; margin-bottom: 30px; }
+  .sec-kicker { font-size: 13px; letter-spacing: 0.35em; color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .sec-title { font-size: 34px; font-weight: 700; white-space: nowrap; }
+  .sec-head .rule { flex: 1; align-self: center; }
+
+  /* ---------- 顶栏 ---------- */
+  .topbar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 34px; font-size: 12px; color: var(--ink-4);
+    letter-spacing: 0.08em;
+  }
+  .topbar .dot { color: var(--gold); }
+
+  /* ---------- Hero ---------- */
+  .hero { text-align: center; padding-top: 92px; }
+  .kicker-row { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .kicker-row::before, .kicker-row::after { content: ''; width: 72px; height: 1px; background: var(--gold-dim); }
+  .kicker-row span { font-size: 14px; letter-spacing: 0.5em; color: var(--gold); font-weight: 600; text-indent: 0.5em; }
+  .hero h1 {
+    margin-top: 34px;
+    font-size: 92px; font-weight: 800; line-height: 1.16; letter-spacing: 0.01em;
+  }
+  .hero h1 .hl { color: var(--gold); }
+  .hero .sub {
+    margin: 26px auto 0; max-width: 920px;
+    font-size: 20px; line-height: 1.75; color: var(--ink-2); font-weight: 400;
+  }
+  .hero .sub b { color: var(--ink); font-weight: 600; }
+  .engine-pills { display: flex; justify-content: center; gap: 16px; margin-top: 40px; }
+  .pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 22px; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 14px; color: var(--ink-2); background: var(--card);
+  }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pill.gold i { background: var(--gold); box-shadow: 0 0 10px var(--gold-dim); }
+  .pill.teal i { background: var(--teal); box-shadow: 0 0 10px var(--teal-dim); }
+  .pill b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- 双引擎 ---------- */
+  .engines { display: flex; gap: 40px; }
+  .card {
+    flex: 1; position: relative;
+    border: 1px solid var(--line); border-radius: 20px;
+    background: var(--card); padding: 34px 36px 30px;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 36px;
+    width: 56px; height: 3px; border-radius: 0 0 3px 3px;
+  }
+  .card.gold::before { background: var(--gold); }
+  .card.teal::before { background: var(--teal); }
+  .eng-tag { font-size: 12px; letter-spacing: 0.28em; font-weight: 600; }
+  .card.gold .eng-tag { color: var(--gold); }
+  .card.teal .eng-tag { color: var(--teal); }
+  .card h3 { margin-top: 14px; font-size: 27px; font-weight: 700; }
+  .card .desc { margin-top: 10px; font-size: 14px; line-height: 1.7; color: var(--ink-3); }
+  .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 24px; }
+  .step {
+    padding: 8px 15px; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 13px; color: var(--ink-2); background: rgba(255, 255, 255, 0.02);
+  }
+  .steps .s-arr { color: var(--ink-4); font-size: 13px; }
+  .card.gold .step { border-color: rgba(240, 180, 41, 0.28); }
+  .card.teal .step { border-color: rgba(45, 212, 191, 0.28); }
+  .hb {
+    margin-top: 22px; padding: 12px 16px;
+    border: 1px dashed var(--teal-dim); border-radius: 12px;
+    display: flex; align-items: center; gap: 14px;
+    font-size: 13px; color: var(--ink-2);
+  }
+  .hb b { color: var(--teal); font-weight: 600; }
+
+  /* ---------- 架构图 ---------- */
+  .you {
+    margin: 0 auto; width: 460px; text-align: center;
+    border: 1px solid var(--gold-dim); border-radius: 999px;
+    padding: 14px 20px; background: rgba(240, 180, 41, 0.05);
+  }
+  .you .t { font-size: 18px; font-weight: 700; }
+  .you .s { margin-top: 3px; font-size: 12.5px; color: var(--ink-3); letter-spacing: 0.06em; }
+
+  .flow { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0; }
+  .flow .lab { font-size: 13px; color: var(--ink-3); letter-spacing: 0.1em; }
+  .flow svg { display: block; transform: scale(1.3); margin: 3px 0 5px; }
+
+  .band {
+    position: relative; overflow: hidden;
+    border: 1px solid var(--line); border-radius: 20px;
+    background: var(--band); padding: 26px 32px 28px;
+  }
+  .band .wm {
+    position: absolute; right: 18px; top: -14px;
+    font-size: 130px; font-weight: 800; line-height: 1;
+    color: rgba(255, 255, 255, 0.035); letter-spacing: -0.04em;
+    user-select: none;
+  }
+  .band.tealtint { border-color: rgba(45, 212, 191, 0.22); background: rgba(45, 212, 191, 0.035); }
+  .band-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .band-no { font-size: 13px; color: var(--gold); font-weight: 700; letter-spacing: 0.2em; }
+  .band.tealtint .band-no { color: var(--teal); }
+  .band-title { font-size: 22px; font-weight: 700; }
+  .band-sub { font-size: 13px; color: var(--ink-3); }
+  .band-path { margin-left: auto; font-size: 11.5px; color: var(--ink-4); }
+
+  .pipe { display: flex; align-items: stretch; gap: 10px; margin-top: 22px; }
+  .pipe .node {
+    flex: 1; min-width: 0;
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); padding: 14px 16px;
+  }
+  .pipe .node.lead { border-color: var(--gold-dim); background: rgba(240, 180, 41, 0.05); }
+  .pipe .node h4 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+  .pipe .node h4 .role { color: var(--gold); }
+  .pipe .node p { margin-top: 6px; font-size: 12px; line-height: 1.6; color: var(--ink-3); }
+  .pipe .p-arr { align-self: center; color: var(--gold-dim); flex: none; font-size: 15px; }
+
+  .loopback {
+    margin-top: 18px; padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.16);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center;
+  }
+  .loopback .note { font-size: 12.5px; color: var(--ink-3); line-height: 1.7; }
+  .loopback .note b { color: var(--ink-2); }
+  .lb-chips { display: flex; gap: 12px; justify-content: flex-end; }
+  .lb-chip {
+    border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+    padding: 10px 16px; font-size: 12.5px; color: var(--ink-2); line-height: 1.6;
+  }
+  .lb-chip b { display: block; font-size: 13.5px; color: var(--ink); margin-bottom: 2px; }
+
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 22px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 22px; }
+  .cell {
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); padding: 16px 18px; min-width: 0;
+  }
+  .cell h4 { font-size: 15.5px; font-weight: 700; }
+  .cell h4 .en { font-size: 11.5px; color: var(--ink-4); font-weight: 500; margin-left: 6px; }
+  .cell p { margin-top: 7px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+  .cell p b { color: var(--ink-2); font-weight: 600; }
+  .band.tealtint .cell { border-color: rgba(45, 212, 191, 0.22); background: rgba(45, 212, 191, 0.045); }
+
+  .band-l3-body { position: relative; }
+  .ecg-bg {
+    position: absolute; left: 0; right: 0; top: 50%; margin-top: -20px;
+    width: 100%; height: 40px; opacity: 0.4; pointer-events: none;
+  }
+  .band-l3-body .grid4 { position: relative; }
+
+  .asset-row { display: flex; align-items: center; gap: 16px; margin-top: 22px; }
+  .asset-row .cell { flex: 1; margin-top: 0; }
+  .mig-tag {
+    flex: none; padding: 12px 18px; border-radius: 12px;
+    border: 1px solid var(--gold-dim); color: var(--gold);
+    font-size: 13px; font-weight: 600; background: rgba(240, 180, 41, 0.05);
+  }
+
+  /* ---------- 数字 ---------- */
+  .stats {
+    display: flex; border: 1px solid var(--line); border-radius: 20px;
+    background: rgba(255, 255, 255, 0.02); overflow: hidden;
+  }
+  .stat { flex: 1; text-align: center; padding: 32px 10px 28px; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--line-soft); }
+  .stat .num {
+    font-size: 56px; font-weight: 800; color: var(--gold);
+    font-variant-numeric: tabular-nums; line-height: 1;
+  }
+  .stat .num small { font-size: 26px; font-weight: 700; }
+  .stat.tealnum .num { color: var(--teal); }
+  .stat .lab { margin-top: 12px; font-size: 13px; line-height: 1.6; color: var(--ink-3); }
+
+  /* ---------- 金句 ---------- */
+  .quotes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .quote {
+    position: relative; border: 1px solid var(--line); border-radius: 20px;
+    background: var(--band); padding: 40px 30px 32px;
+  }
+  .quote::before {
+    content: '「'; position: absolute; top: 6px; left: 22px;
+    font-size: 88px; font-weight: 800; color: rgba(240, 180, 41, 0.16); line-height: 1;
+  }
+  .quote p { position: relative; font-size: 20px; line-height: 1.85; font-weight: 500; color: var(--ink); }
+  .quote p em { font-style: normal; color: var(--gold); }
+  .quote .from { margin-top: 18px; font-size: 12px; color: var(--ink-4); letter-spacing: 0.15em; }
+
+  /* ---------- 路线 ---------- */
+  .road { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .road::before {
+    content: ''; position: absolute; top: 25px; left: 11%; right: 11%;
+    height: 1px; background: linear-gradient(90deg, var(--gold-dim), var(--teal-dim));
+  }
+  .stage { position: relative; padding: 0 8px; }
+  .stage .dot {
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 2px solid var(--gold); background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: var(--gold);
+    position: relative; z-index: 1;
+  }
+  .stage:nth-child(3) .dot { border-color: var(--teal); color: var(--teal); }
+  .stage h4 { margin-top: 18px; font-size: 21px; font-weight: 700; }
+  .stage h4 span { color: var(--ink-4); font-weight: 500; font-size: 14px; margin-left: 8px; }
+  .stage p { margin-top: 8px; font-size: 13.5px; line-height: 1.7; color: var(--ink-3); }
+  .stage p b { color: var(--ink-2); }
+
+  /* ---------- 页脚 ---------- */
+  .foot { margin-top: 96px; text-align: center; }
+  .foot-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; text-align: left; }
+  .fstep {
+    border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+    padding: 20px 24px; display: flex; gap: 16px; align-items: flex-start;
+  }
+  .fstep .n {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--gold); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .fstep h5 { font-size: 15.5px; font-weight: 700; }
+  .fstep h5 .mono { font-size: 12px; color: var(--gold); font-weight: 500; }
+  .fstep p { margin-top: 5px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+  .foot-tag { margin-top: 34px; font-size: 12.5px; color: var(--ink-4); letter-spacing: 0.25em; }
+  .foot-tag b { color: var(--gold); font-weight: 600; }
+  .cc { margin-top: 16px; text-align: center; font-size: 12px; color: var(--ink-4); letter-spacing: 0.06em; opacity: 0.85; }
+
+  /* ---------- 入场动画 ---------- */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .no-anim .reveal { opacity: 1; transform: none; transition: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .ecg-anim { animation: none !important; }
+  }
+  .ecg-anim { animation: ecg-move 3.2s linear infinite; }
+  @keyframes ecg-move { to { stroke-dashoffset: -320; } }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+  <!-- 顶栏 -->
+  <div class="topbar reveal">
+    <div class="mono"><span class="dot">●</span>&nbsp; evolving-agent · AI 助手培养体系</div>
+    <div class="mono">体系分享 · 2026.12</div>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="kicker-row reveal"><span>培养一个助手，还是长出一套体系</span></div>
+    <h1 class="reveal">对话会死，<span class="hl">文件不会</span>。</h1>
+    <p class="sub reveal">
+      每一次打回，都固化成一条<b>拦得住下一次</b>的规矩；每一条规矩都有文件载体、有账可查、有人拍板——
+      这是一套<b>双引擎驱动、会自己进化</b>的 AI 助手培养体系。
+    </p>
+    <div class="engine-pills reveal">
+      <div class="pill gold"><i></i><span><b>引擎一 · 被动进化</b>&nbsp;—— 你纠正，它变准</span></div>
+      <div class="pill teal"><i></i><span><b>引擎二 · 主动成长</b>&nbsp;—— 没人盯，也在长</span></div>
+    </div>
+  </div>
+
+  <!-- 双引擎 -->
+  <div class="sec reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">DUAL ENGINE</div>
+      <div class="sec-title">双引擎：一个管变准，一个管自转</div>
+      <div class="rule"></div>
+    </div>
+    <div class="engines">
+      <div class="card gold">
+        <div class="eng-tag mono">ENGINE 01 · 被动进化</div>
+        <h3>漏一次，固化一条，不再二犯</h3>
+        <p class="desc">纠正不留在聊天记录里——当场对号入座失败模式，固化成规矩、档案或工具，下次由机制拦住，而不是靠记性。</p>
+        <div class="steps">
+          <span class="step">你打回</span><span class="s-arr">→</span>
+          <span class="step">对号失败模式</span><span class="s-arr">→</span>
+          <span class="step">规矩入档案</span><span class="s-arr">→</span>
+          <span class="step">写后必回读核验</span><span class="s-arr">→</span>
+          <span class="step">护栏拦住下一次</span>
+        </div>
+      </div>
+      <div class="card teal">
+        <div class="eng-tag mono">ENGINE 02 · 主动成长</div>
+        <h3>没人盯的时候，它在复盘、自学、报警</h3>
+        <p class="desc">定时任务每天对账、扫描、自学一题；月度出指标趋势。写操作永远留人拍板，任务可死可换，账本不死。</p>
+        <div class="steps">
+          <span class="step">每日复盘 20:00</span><span class="s-arr">→</span>
+          <span class="step">晨间成长简报</span><span class="s-arr">→</span>
+          <span class="step">每天自学一题</span><span class="s-arr">→</span>
+          <span class="step">月度指标复盘</span>
+        </div>
+        <div class="hb">
+          <svg width="72" height="26" viewBox="0 0 72 26" fill="none">
+            <path class="ecg-anim" d="M0 13 H20 L25 13 29 5 34 21 38 13 H52 L56 13 59 8 62 18 65 13 H72"
+                  stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"
+                  stroke-dasharray="5 7"/>
+          </svg>
+          <span><b>心跳看护 · dead man's switch</b>&nbsp;—— 例行任务静默死亡超过 25 小时，自动告警；看护者独立于被看护者。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 四层架构 -->
+  <div class="sec reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">ARCHITECTURE</div>
+      <div class="sec-title">一张图看全景 · 四层架构</div>
+      <div class="rule"></div>
+    </div>
+
+    <!-- 你 -->
+    <div class="you">
+      <div class="t">你</div>
+      <div class="s">只提需求 · 只说不满意 · 只在节点拍板</div>
+    </div>
+    <div class="flow">
+        <div class="lab">需求 / 打回 / 拍板</div>
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none">
+        <path d="M9 1 V18 M2.5 12.5 L9 20 L15.5 12.5" stroke="#F0B429" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+      </svg>
+    </div>
+
+    <!-- L1 -->
+    <div class="band">
+      <div class="wm">01</div>
+      <div class="band-head">
+        <span class="band-no">L1</span>
+        <span class="band-title">个人层 —— 虚拟团队</span>
+        <span class="band-sub">人格与机制：五个角色，一条流水线</span>
+        <span class="band-path mono">~/.zcode/skills/</span>
+      </div>
+      <div class="pipe">
+        <div class="node lead">
+          <h4>总调度 <span class="role">open-mode</span></h4>
+          <p>班主任：激活协议 · 进化协议 · 记账规矩 · P0–P21 机制编号</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="node">
+          <h4><span class="role">P0</span> 需求审查官</h4>
+          <p>挑 PRD 的错 → 冻结需求卡，带病需求不进开发</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="node">
+          <h4><span class="role">P1</span> 设计官</h4>
+          <p>openspec 四件套 + 决策表：谁拍板 / 为什么 / 备选</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="node">
+          <h4><span class="role">P2</span> 实现官</h4>
+          <p>按 tasks 逐单执行 · 不自行 commit · 改完如实汇报</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="node">
+          <h4><span class="role">P3</span> 验收官</h4>
+          <p>spec 当考卷 · diff 当答卷 · 交付必附未验证清单</p>
+        </div>
+      </div>
+      <div class="loopback">
+        <div class="note">
+          <b>↩ 踩坑回流</b> —— 每次打回当场对号入座「失败模式库」，规矩写进档案；<b>写前读一域、写后拦一把</b>，防“规矩在档案里、写时不在场”。
+        </div>
+        <div class="lb-chips">
+          <div class="lb-chip"><b>档案库</b>七种失败模式 · 偏好画像 · 人设</div>
+          <div class="lb-chip"><b>护栏</b>hooks 拦危险命令 · lint 8 条写后自查</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+      <div class="lab">每单沉淀单据与证据</div>
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none">
+        <path d="M9 1 V18 M2.5 12.5 L9 20 L15.5 12.5" stroke="#C7A15A" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.85"/>
+      </svg>
+    </div>
+
+    <!-- L2 -->
+    <div class="band">
+      <div class="wm">02</div>
+      <div class="band-head">
+        <span class="band-no">L2</span>
+        <span class="band-title">工作区层 —— 单据与台账</span>
+        <span class="band-sub">每单留下证据：进度可回放、决策可追溯</span>
+        <span class="band-path mono">项目根 · openspec/ · 执行过程/</span>
+      </div>
+      <div class="grid4">
+        <div class="cell">
+          <h4>AGENTS.md<span class="en">常驻约定</span></h4>
+          <p>每会话自动注入；<b>≤8 条容量置换</b>——新规矩进，旧规矩降解成工具</p>
+        </div>
+        <div class="cell">
+          <h4>openspec 四件套<span class="en">单据</span></h4>
+          <p>proposal · <b>design 决策表</b> · tasks · specs（P3 的考卷）</p>
+        </div>
+        <div class="cell">
+          <h4>progress.md<span class="en">进度戳</span></h4>
+          <p>阶段｜角色｜产物｜下一步 + <b>🔒 执行窗口锁</b>，多窗口防撞车</p>
+        </div>
+        <div class="cell">
+          <h4>台账 × 4<span class="en">账本</span></h4>
+          <p>进化日志（写后回读）· 每日日志 · 自学日志 · <b>量化指标卡</b></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+        <div class="lab">台账被例行任务读写 · 例行死亡有心跳兜底</div>
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none">
+        <path d="M9 1 V18 M2.5 12.5 L9 20 L15.5 12.5" stroke="#2DD4BF" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>
+      </svg>
+    </div>
+
+    <!-- L3 -->
+    <div class="band tealtint">
+      <div class="wm">03</div>
+      <div class="band-head">
+        <span class="band-no">L3</span>
+        <span class="band-title">自转层 —— 没人盯也在长</span>
+        <span class="band-sub">四个例行 + 一个保命装置，全部只读为主</span>
+        <span class="band-path mono">cron · 定时任务</span>
+      </div>
+      <div class="band-l3-body">
+        <svg class="ecg-bg" viewBox="0 0 1400 40" preserveAspectRatio="none" fill="none">
+          <path class="ecg-anim" d="M0 20 H420 L452 20 478 6 506 34 530 20 H880 L910 20 932 11 952 29 972 20 H1400"
+                stroke="#2DD4BF" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="7 9" opacity="0.5"/>
+        </svg>
+        <div class="grid4">
+          <div class="cell">
+            <h4>每日复盘<span class="en">20:00</span></h4>
+            <p>对账当日：<b>纠正几条、回流几条、有无欠账</b>，一行日报推给你</p>
+          </div>
+          <div class="cell">
+            <h4>晨间成长简报</h4>
+            <p>体系健康扫描 + <b>自学一题</b>（选题从昨天的坑里长出来）</p>
+          </div>
+          <div class="cell">
+            <h4>心跳看护<span class="en">dead man's switch</span></h4>
+            <p>例行静默 &gt;25h 告警；<b>看护者必须独立于被看护者</b></p>
+          </div>
+          <div class="cell">
+            <h4>月度双例会</h4>
+            <p>归档<b>提案</b>（你点头才执行）+ 指标复盘（看数说话）</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow">
+        <div class="lab">整套体系沉淀为资产 · 换机换工具都带得走</div>
+      <svg width="18" height="26" viewBox="0 0 18 26" fill="none">
+        <path d="M9 1 V18 M2.5 12.5 L9 20 L15.5 12.5" stroke="#F0B429" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" opacity="0.95"/>
+      </svg>
+    </div>
+
+    <!-- L4 -->
+    <div class="band">
+      <div class="wm">04</div>
+      <div class="band-head">
+        <span class="band-no">L4</span>
+        <span class="band-title">资产层 —— 带得走</span>
+        <span class="band-sub">资产是纯文件：拷贝即迁移，卸载不留渣</span>
+        <span class="band-path mono">evolving-agent/</span>
+      </div>
+      <div class="asset-row">
+        <div class="cell">
+          <h4>迁移手册 + 一键装 / 卸<span class="en">install.sh</span></h4>
+          <p>换机 runbook · 实测坑清单 · manifest 驱动装前备份；卸载<b>只回收本包投放的文件</b>，绝不碰你养出的数据</p>
+        </div>
+        <div class="cell">
+          <h4>纯净发行版<span class="en">evolving-agent</span></h4>
+          <p>脱敏空壳骨架（规则是空的，<b>从你自己疼过的地方长</b>）；对外分享 / 开源的载体，30 分钟装一套自己的</p>
+        </div>
+        <div class="mig-tag">资产纯文件 · 拷贝即迁移</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 数字 -->
+  <div class="sec reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">BY THE NUMBERS</div>
+      <div class="sec-title">体系的骨架，数得出来</div>
+      <div class="rule"></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">4</div><div class="lab">层架构<br>个人 · 工作区 · 自转 · 资产</div></div>
+      <div class="stat"><div class="num">5</div><div class="lab">个角色<br>1 总调度 + 4 科任</div></div>
+      <div class="stat"><div class="num">7</div><div class="lab">种失败模式<br>打回当场对号入座</div></div>
+      <div class="stat"><div class="num">8</div><div class="lab">条 lint 写后自查<br>括号配平 · 方法中插检测</div></div>
+      <div class="stat"><div class="num"><small>≤</small>8</div><div class="lab">条常驻约定<br>容量置换，规矩不膨胀</div></div>
+      <div class="stat tealnum"><div class="num">25<small>h</small></div><div class="lab">心跳阈值<br>例行静默即告警</div></div>
+    </div>
+  </div>
+
+  <!-- 金句 -->
+  <div class="sec reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">QUOTES</div>
+      <div class="sec-title">分享时最能打的三句</div>
+      <div class="rule"></div>
+    </div>
+    <div class="quotes">
+      <div class="quote">
+        <p>AI 记不住教训不是模型问题，是规矩<em>没有载体</em>——对话会死，文件不会。</p>
+        <div class="from">—— 载体论</div>
+      </div>
+      <div class="quote">
+        <p>我培养的不是助手，是一套<em>越用越准</em>的方法论——它已经能在我看不见的时候自己复盘了。</p>
+        <div class="from">—— 双引擎</div>
+      </div>
+      <div class="quote">
+        <p>每条规矩都必须回答：<em>它拦得住下一次吗？</em>拦不住的，降解成工具；拦得住的，才配留在清单里。</p>
+        <div class="from">—— 准入门槛</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 路线 -->
+  <div class="sec reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">ROADMAP</div>
+      <div class="sec-title">培养路线 · 三步走</div>
+      <div class="rule"></div>
+    </div>
+    <div class="road">
+      <div class="stage">
+        <div class="dot">1</div>
+        <h4>站稳<span>接近 · 交付稳定</span></h4>
+        <p>常规需求<b>端到端一次到位</b>：PRD 挑错 → 四件套 → 实现 → 验收，全流程不用返工。</p>
+      </div>
+      <div class="stage">
+        <div class="dot">2</div>
+        <h4>超越<span>写前推演</span></h4>
+        <p>拿到方案先<b>推演一遍</b>，写完再回溯——把 bug 消灭在发生之前，而不是修在之后。</p>
+      </div>
+      <div class="stage">
+        <div class="dot">3</div>
+        <h4>沉淀<span>方法论输出</span></h4>
+        <p>体系长成发行版，<b>别人 30 分钟装走</b>；从个人资产，变成团队和行业的公共品。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 上手 -->
+  <div class="foot reveal">
+    <div class="sec-head">
+      <div class="sec-kicker">GET STARTED</div>
+      <div class="sec-title">30 分钟，装一套自己的</div>
+      <div class="rule"></div>
+    </div>
+    <div class="foot-steps">
+      <div class="fstep">
+        <div class="n">1</div>
+        <div>
+          <h5>一键装入 <span class="mono">./install.sh install</span></h5>
+          <p>装前自动备份；uninstall 只回收本包文件，干净卸载。</p>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="n">2</div>
+        <div>
+          <h5>说一句激活词</h5>
+          <p>它自报家门、档案生效——确认人格和机制已经挂载。</p>
+        </div>
+      </div>
+      <div class="fstep">
+        <div class="n">3</div>
+        <div>
+          <h5>立你自己的约 <span class="mono">AGENTS.md ≤ 8 条</span></h5>
+          <p>花 20 分钟换成你团队的约定；别人的坑对你只是噪音。</p>
+        </div>
+      </div>
+    </div>
+    <div class="foot-tag">规矩，从自己疼过的地方长出来 &nbsp;·&nbsp; <b>evolving-agent</b></div>
+    <div class="cc">© 2026 · CC BY 4.0 · 本图可转载、可改编，请保留署名</div>
+  </div>
+
+</div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var viewport = document.getElementById('viewport');
+
+  /* 等比缩放：画布固定 1600px 宽，任意屏幕投屏不破版 */
+  function fit() {
+    var s = Math.min(1, window.innerWidth / 1600);
+    stage.style.transform = 'scale(' + s + ')';
+    stage.style.left = Math.max(0, (window.innerWidth - 1600 * s) / 2) + 'px';
+    viewport.style.height = stage.getBoundingClientRect().height + 'px';
+  }
+  window.addEventListener('resize', fit);
+  fit();
+
+  /* 入场动画：从上到下依次点亮（flat / 减少动态 时由 CSS 直接呈现） */
+  if (!document.documentElement.classList.contains('no-anim')) {
+    var els = document.querySelectorAll('.reveal');
+    els.forEach(function (el, i) {
+      setTimeout(function () { el.classList.add('in'); }, 120 + i * 90);
+    });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>会自己长规矩的 AI 助手 · 体系分享 Keynote · CC BY 4.0</title>
+<script>
+/* flat 模式（截图/打印用）：跳过入场动画 */
+if (location.search.indexOf('flat') >= 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('no-anim');
+}
+</script>
+<style>
+  :root {
+    --bg: #07090F;
+    --band: rgba(255, 255, 255, 0.025);
+    --card: rgba(255, 255, 255, 0.03);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-soft: rgba(255, 255, 255, 0.06);
+    --ink: #E8EDF5;
+    --ink-2: #B9C3D4;
+    --ink-3: #8C98AC;
+    --ink-4: #5F6B7E;
+    --gold: #F0B429;
+    --gold-dim: rgba(240, 180, 41, 0.45);
+    --teal: #2DD4BF;
+    --teal-dim: rgba(45, 212, 191, 0.4);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; overflow: hidden; background: var(--bg); }
+  body {
+    font-family: -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .rule { height: 1px; background: var(--line); flex: 1; align-self: center; }
+
+  /* ---------- 幻灯片框架 ---------- */
+  .slide { position: fixed; inset: 0; display: none; background: radial-gradient(1200px 500px at 50% -100px, rgba(240, 180, 41, 0.06), transparent 70%), var(--bg); }
+  .slide.cur { display: block; }
+  .canvas {
+    position: absolute; left: 50%; top: 50%;
+    width: 1600px; height: 900px;
+    transform: translate(-50%, -50%);
+    transform-origin: center center;
+    padding: 64px 80px 56px;
+    display: flex; flex-direction: column;
+  }
+  #bar { position: fixed; top: 0; left: 0; height: 3px; background: var(--gold); width: 0; transition: width 0.4s ease; z-index: 10; }
+  #hud {
+    position: fixed; right: 28px; bottom: 22px; z-index: 10;
+    font-size: 15px; color: var(--ink-3); letter-spacing: 0.15em;
+  }
+  #hint {
+    position: fixed; left: 28px; bottom: 22px; z-index: 10;
+    font-size: 12px; color: var(--ink-4); letter-spacing: 0.1em;
+    opacity: 1; transition: opacity 1s ease 4s;
+  }
+  body.paged #hint { opacity: 0; }
+
+  /* ---------- 页头 ---------- */
+  .sec-head { display: flex; align-items: baseline; gap: 18px; }
+  .sec-kicker { font-size: 13px; letter-spacing: 0.35em; color: var(--gold); font-weight: 600; white-space: nowrap; }
+  .sec-kicker.teal { color: var(--teal); }
+  .sec-title { font-size: 38px; font-weight: 700; white-space: nowrap; }
+  .sec-sub { margin-top: 10px; font-size: 15px; color: var(--ink-3); }
+  .sec-sub b { color: var(--ink-2); }
+
+  /* ---------- S1 Hero ---------- */
+  .hero { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .kicker-row { display: flex; align-items: center; justify-content: center; gap: 20px; }
+  .kicker-row::before, .kicker-row::after { content: ''; width: 72px; height: 1px; background: var(--gold-dim); }
+  .kicker-row span { font-size: 14px; letter-spacing: 0.5em; color: var(--gold); font-weight: 600; text-indent: 0.5em; }
+  .hero h1 { margin-top: 36px; font-size: 86px; font-weight: 800; line-height: 1.16; letter-spacing: 0.01em; }
+  .hero h1 .hl { color: var(--gold); }
+  .hero .sub { margin: 26px auto 0; max-width: 940px; font-size: 20px; line-height: 1.75; color: var(--ink-2); }
+  .hero .sub b { color: var(--ink); font-weight: 600; }
+  .engine-pills { display: flex; justify-content: center; gap: 16px; margin-top: 42px; }
+  .pill {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 22px; border: 1px solid var(--line); border-radius: 999px;
+    font-size: 14px; color: var(--ink-2); background: var(--card);
+  }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .pill.gold i { background: var(--gold); box-shadow: 0 0 10px var(--gold-dim); }
+  .pill.teal i { background: var(--teal); box-shadow: 0 0 10px var(--teal-dim); }
+  .pill b { color: var(--ink); font-weight: 600; }
+  .hero .next-hint { margin-top: 56px; font-size: 13px; color: var(--ink-4); letter-spacing: 0.3em; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+
+  /* ---------- S2 总览 ---------- */
+  .ov-bands { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 0; margin-top: 26px; }
+  .ov-band {
+    display: flex; align-items: center; gap: 26px;
+    border: 1px solid var(--line); border-radius: 16px;
+    background: var(--band); padding: 18px 26px;
+  }
+  .ov-band.tint { border-color: rgba(45, 212, 191, 0.22); background: rgba(45, 212, 191, 0.035); }
+  .ov-lead { width: 330px; flex: none; display: flex; align-items: center; gap: 18px; }
+  .ov-no { font-size: 40px; font-weight: 800; color: var(--gold); line-height: 1; font-variant-numeric: tabular-nums; }
+  .ov-band.tint .ov-no { color: var(--teal); }
+  .ov-lead h3 { font-size: 20px; font-weight: 700; }
+  .ov-lead p { font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+  .ov-chips { display: flex; gap: 10px; flex: 1; flex-wrap: wrap; }
+  .ov-chip {
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card);
+    padding: 8px 14px; font-size: 13px; color: var(--ink-2); text-align: center; flex: 1; min-width: 120px;
+  }
+  .ov-chip b { display: block; color: var(--ink); font-size: 14px; margin-bottom: 2px; white-space: nowrap; }
+  .ov-flow { display: flex; align-items: center; justify-content: center; gap: 26px; padding: 13px 0; }
+  .ov-flow .flab { font-size: 12.5px; color: var(--ink-4); letter-spacing: 0.08em; }
+  .ov-close { text-align: center; padding: 16px 0 4px; font-size: 15px; color: var(--ink-2); }
+  .ov-close b { color: var(--gold); font-weight: 600; }
+
+  /* ---------- 分层详解页 ---------- */
+  .layer-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; margin-top: 24px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .cell {
+    border: 1px solid var(--line); border-radius: 14px;
+    background: var(--card); padding: 18px 20px; min-width: 0;
+  }
+  .cell h4 { font-size: 16.5px; font-weight: 700; }
+  .cell h4 .role { color: var(--gold); }
+  .cell h4 .en { font-size: 11.5px; color: var(--ink-4); font-weight: 500; margin-left: 6px; }
+  .cell p { margin-top: 8px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+  .cell p b { color: var(--ink-2); font-weight: 600; }
+  .tint .cell, .cell.tint { border-color: rgba(45, 212, 191, 0.22); background: rgba(45, 212, 191, 0.045); }
+
+  .pipe-line { display: flex; align-items: stretch; gap: 8px; }
+  .pipe-line .cell { flex: 1; margin: 0; }
+  .pipe-line .cell.lead { border-color: var(--gold-dim); background: rgba(240, 180, 41, 0.05); }
+  .p-arr { align-self: center; color: var(--gold-dim); flex: none; font-size: 16px; }
+
+  .layer-link {
+    display: flex; align-items: center; gap: 12px;
+    border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: 12px;
+    padding: 12px 18px; font-size: 13.5px; color: var(--ink-3); line-height: 1.6;
+  }
+  .layer-link .lk { color: var(--gold); font-weight: 700; flex: none; }
+  .layer-link b { color: var(--ink-2); }
+
+  .hb {
+    padding: 12px 18px; border: 1px dashed var(--teal-dim); border-radius: 12px;
+    display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--ink-2);
+  }
+  .hb b { color: var(--teal); font-weight: 600; }
+  .hb.gold { border-color: var(--gold-dim); }
+  .hb.gold b { color: var(--gold); }
+
+  /* ---------- S7 闭环 ---------- */
+  .cycle-wrap { flex: 1; display: flex; align-items: center; justify-content: center; margin-top: 10px; }
+  .cycle-box { position: relative; width: 1440px; height: 720px; flex: none; }
+  .cycle-svg { position: absolute; inset: 0; }
+  .cnode {
+    position: absolute; width: 236px; transform: translate(-50%, -50%);
+    text-align: center; z-index: 2;
+  }
+  .cnode .card {
+    border: 1px solid var(--line); border-radius: 12px; background: #0C0F17;
+    padding: 12px 14px;
+  }
+  .cnode .n {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid var(--gold); color: var(--gold);
+    font-size: 12.5px; font-weight: 700; margin-bottom: 7px;
+  }
+  .cnode h5 { font-size: 15px; font-weight: 700; line-height: 1.4; }
+  .cnode p { margin-top: 4px; font-size: 11.5px; color: var(--ink-3); line-height: 1.55; }
+  .cycle-core {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    text-align: center; width: 380px; z-index: 2;
+  }
+  .cycle-core .big { font-size: 54px; font-weight: 800; color: var(--gold); letter-spacing: 0.04em; }
+  .cycle-core .sub { margin-top: 12px; font-size: 14.5px; line-height: 1.7; color: var(--ink-2); }
+  .cycle-core .pill2 {
+    margin-top: 18px; display: inline-block; padding: 6px 12px;
+    border: 1px solid rgba(45, 212, 191, 0.35); border-radius: 999px;
+    font-size: 11.5px; color: var(--teal); background: rgba(45, 212, 191, 0.05);
+    white-space: nowrap;
+  }
+
+  /* ---------- S8 金句 ---------- */
+  .quotes { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-content: center; margin-top: 20px; }
+  .quote {
+    position: relative; border: 1px solid var(--line); border-radius: 20px;
+    background: var(--band); padding: 46px 32px 36px;
+  }
+  .quote::before {
+    content: '「'; position: absolute; top: 8px; left: 24px;
+    font-size: 88px; font-weight: 800; color: rgba(240, 180, 41, 0.16); line-height: 1;
+  }
+  .quote p { position: relative; font-size: 21px; line-height: 1.9; font-weight: 500; }
+  .quote p em { font-style: normal; color: var(--gold); }
+  .quote .from { margin-top: 20px; font-size: 12px; color: var(--ink-4); letter-spacing: 0.15em; }
+
+  /* ---------- S9 路线 + 上手 ---------- */
+  .end-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 40px; margin-top: 16px; }
+  .road { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+  .road::before {
+    content: ''; position: absolute; top: 25px; left: 11%; right: 11%;
+    height: 1px; background: linear-gradient(90deg, var(--gold-dim), var(--teal-dim));
+  }
+  .stage { position: relative; padding: 0 8px; }
+  .stage .dot {
+    width: 50px; height: 50px; border-radius: 50%;
+    border: 2px solid var(--gold); background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: var(--gold);
+    position: relative; z-index: 1;
+  }
+  .stage:nth-child(3) .dot { border-color: var(--teal); color: var(--teal); }
+  .stage h4 { margin-top: 16px; font-size: 20px; font-weight: 700; }
+  .stage h4 span { color: var(--ink-4); font-weight: 500; font-size: 13.5px; margin-left: 8px; }
+  .stage p { margin-top: 7px; font-size: 13px; line-height: 1.7; color: var(--ink-3); }
+  .stage p b { color: var(--ink-2); }
+  .foot-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .fstep {
+    border: 1px solid var(--line); border-radius: 16px; background: var(--card);
+    padding: 20px 24px; display: flex; gap: 16px; align-items: flex-start;
+  }
+  .fstep .n {
+    flex: none; width: 34px; height: 34px; border-radius: 50%;
+    border: 1.5px solid var(--gold); color: var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+  }
+  .fstep h5 { font-size: 15.5px; font-weight: 700; }
+  .fstep h5 .mono { font-size: 12px; color: var(--gold); font-weight: 500; }
+  .fstep p { margin-top: 5px; font-size: 12.5px; line-height: 1.65; color: var(--ink-3); }
+  .end-tag { text-align: center; font-size: 13px; color: var(--ink-4); letter-spacing: 0.25em; }
+  .end-tag b { color: var(--gold); font-weight: 600; }
+  .cc { margin-top: 22px; text-align: center; font-size: 12px; color: var(--ink-4); letter-spacing: 0.06em; opacity: 0.85; }
+
+  /* ---------- 动画 ---------- */
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity 0.65s ease, transform 0.65s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .no-anim .reveal { opacity: 1; transform: none; transition: none; }
+  .no-anim .hero .next-hint { animation: none; }
+  .spin { animation: spin 60s linear infinite; transform-origin: 720px 360px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .spin, .next-hint { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<div id="hint">← → 翻页 · 点击左右半屏也可以</div>
+<div id="hud" class="mono">1 / 9</div>
+
+<!-- ============ S1 开场 ============ -->
+<section class="slide" id="s1">
+  <div class="canvas">
+    <div class="hero">
+      <div class="kicker-row reveal"><span>培养一个助手，还是长出一套体系</span></div>
+      <h1 class="reveal">对话会死，<span class="hl">文件不会</span>。</h1>
+      <p class="sub reveal">
+        每一次打回，都固化成一条<b>拦得住下一次</b>的规矩；每一条规矩都有文件载体、有账可查、有人拍板——
+        这是一套<b>双引擎驱动、会自己进化</b>的 AI 助手培养体系。
+      </p>
+      <div class="engine-pills reveal">
+        <div class="pill gold"><i></i><span><b>引擎一 · 被动进化</b>&nbsp;—— 你纠正，它变准</span></div>
+        <div class="pill teal"><i></i><span><b>引擎二 · 主动成长</b>&nbsp;—— 没人盯，也在长</span></div>
+      </div>
+      <div class="next-hint">按 → 开始 · 十一页讲完</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S2 架构总览 ============ -->
+<section class="slide" id="s2">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">ARCHITECTURE</div>
+      <div class="sec-title">分四层，每层有什么</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">先鸟瞰：四层各管一摊，<b>下一页起每层展开一页</b>——每层是干嘛的、里面每个东西是干嘛的。</p>
+    <div class="ov-bands">
+      <div class="ov-band reveal">
+        <div class="ov-lead">
+          <div class="ov-no">01</div>
+          <div><h3>个人层</h3><p>管「人」· 人格与机制<br>~/.zcode/skills/</p></div>
+        </div>
+        <div class="ov-chips">
+          <div class="ov-chip"><b>总调度 open-mode</b>班主任</div>
+          <div class="ov-chip"><b>P0 审查官</b>挑 PRD 错</div>
+          <div class="ov-chip"><b>P1 设计官</b>决策表</div>
+          <div class="ov-chip"><b>P2 实现官</b>逐单执行</div>
+          <div class="ov-chip"><b>P3 验收官</b>考卷判卷</div>
+          <div class="ov-chip"><b>档案库</b>失败模式×7</div>
+          <div class="ov-chip"><b>护栏</b>hooks + lint</div>
+        </div>
+      </div>
+      <div class="ov-flow reveal"><span class="flab">↓ 每单沉淀单据与证据</span></div>
+      <div class="ov-band reveal">
+        <div class="ov-lead">
+          <div class="ov-no">02</div>
+          <div><h3>工作区层</h3><p>管「证据」· 单据与台账<br>项目根 · openspec/ · 执行过程/</p></div>
+        </div>
+        <div class="ov-chips">
+          <div class="ov-chip"><b>AGENTS.md</b>常驻约定 ≤8 条</div>
+          <div class="ov-chip"><b>openspec 四件套</b>proposal·design·tasks·specs</div>
+          <div class="ov-chip"><b>progress.md</b>进度戳 + 窗口锁</div>
+          <div class="ov-chip"><b>台账 × 4</b>进化·每日·自学·指标</div>
+        </div>
+      </div>
+      <div class="ov-flow reveal"><span class="flab">↓ 台账被例行任务每日读写</span></div>
+      <div class="ov-band tint reveal">
+        <div class="ov-lead">
+          <div class="ov-no">03</div>
+          <div><h3>自转层</h3><p>管「自长」· 没人盯也在转<br>cron 定时任务</p></div>
+        </div>
+        <div class="ov-chips">
+          <div class="ov-chip"><b>每日复盘</b>20:00 对账</div>
+          <div class="ov-chip"><b>晨间简报</b>扫描 + 自学一题</div>
+          <div class="ov-chip"><b>心跳看护</b>静默 &gt;25h 告警</div>
+          <div class="ov-chip"><b>月度双例会</b>归档提案 + 指标</div>
+        </div>
+      </div>
+      <div class="ov-flow reveal"><span class="flab">↓ 整套体系沉淀为资产</span></div>
+      <div class="ov-band reveal">
+        <div class="ov-lead">
+          <div class="ov-no">04</div>
+          <div><h3>资产层</h3><p>管「带走」· 换机不重来<br>evolving-agent/</p></div>
+        </div>
+        <div class="ov-chips">
+          <div class="ov-chip"><b>迁移手册</b>换机 runbook</div>
+          <div class="ov-chip"><b>install.sh</b>一键装 / 卸</div>
+          <div class="ov-chip"><b>纯净发行版</b>脱敏空壳骨架</div>
+        </div>
+      </div>
+      <div class="ov-close reveal">四层不是堆叠，是<b>一个循环</b>：L1 产出沉淀进 L2，L3 例行读写 L2，L4 整套打包带走——转回来时，L1 更准了。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S3 L1 个人层 ============ -->
+<section class="slide" id="s3">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">LAYER 01 · ~/.zcode/skills/</div>
+      <div class="sec-title">个人层：管「人」</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">这层是<b>一支虚拟团队</b>：一个班主任带四个科任，外加档案库和护栏——人格与机制全住在这里。</p>
+    <div class="layer-body">
+      <div class="pipe-line reveal">
+        <div class="cell lead">
+          <h4>总调度 <span class="role">open-mode</span></h4>
+          <p><b>班主任。</b>激活协议（喊一声挂载全套）、进化协议（规矩怎么长）、记账规矩（声称写入必须回读核验）。</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="cell">
+          <h4><span class="role">P0</span> 需求审查官</h4>
+          <p><b>进开发前挑 PRD 的错</b>：边界缺失、口径含糊、自相矛盾——带病需求冻结成卡，不进流水线。</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="cell">
+          <h4><span class="role">P1</span> 设计官</h4>
+          <p><b>把需求变成四件套 + 决策表</b>：每个决策写清谁拍板 / 为什么 / 备选是什么。</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="cell">
+          <h4><span class="role">P2</span> 实现官</h4>
+          <p><b>按 tasks 逐单执行</b>；不自行 commit；改完如实汇报动了什么 / 没动什么 / 没验证什么。</p>
+        </div>
+        <span class="p-arr">›</span>
+        <div class="cell">
+          <h4><span class="role">P3</span> 验收官</h4>
+          <p><b>spec 当考卷、diff 当答卷</b>；交付必附「未验证清单」，不把没验的说成验过。</p>
+        </div>
+      </div>
+      <div class="grid2 reveal">
+        <div class="cell">
+          <h4>档案库<span class="en">写前读一域</span></h4>
+          <p><b>七种失败模式</b>（打回当场对号入座）· <b>偏好画像</b>（从纠正里长出来的口味，只追加带出处）· 人设。防「规矩在档案里、写时不在场」。</p>
+        </div>
+        <div class="cell">
+          <h4>护栏<span class="en">写后拦一把</span></h4>
+          <p><b>hooks</b> 拦危险命令（编译 / commit / push 直接拦）· <b>lint 8 条</b>写后自查（括号配平、方法中插检测……）。规矩不是靠记性，是靠拦截。</p>
+        </div>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span>产出沉淀进 <b>L2 单据</b>；踩坑当场回流本层档案——<b>规矩只进文件，不进聊天记录</b>。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S4 L2 工作区层 ============ -->
+<section class="slide" id="s4">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">LAYER 02 · openspec/ · 执行过程/</div>
+      <div class="sec-title">工作区层：管「证据」</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">这层保证<b>每单留下证据</b>：进度可回放、决策可追溯、对账有账本——对话丢了，单据还在。</p>
+    <div class="layer-body">
+      <div class="grid4 reveal">
+        <div class="cell">
+          <h4>AGENTS.md<span class="en">常驻约定</span></h4>
+          <p><b>干嘛的：</b>每个会话自动注入的军规——不做的事 / 动手前的事 / 出现即停的触发信号。</p>
+          <p><b>规矩：</b>≤8 条容量置换——新规矩进，旧的降解成工具，清单永远不膨胀。</p>
+        </div>
+        <div class="cell">
+          <h4>openspec 四件套<span class="en">每单一套</span></h4>
+          <p><b>干嘛的：</b>把一个需求变成四张单据。</p>
+          <p><b>proposal</b> 为什么做 · <b>design 决策表</b>（灵魂文件）· <b>tasks</b> 干哪些 · <b>specs</b> 验收规格（P3 的考卷）。</p>
+        </div>
+        <div class="cell">
+          <h4>progress.md<span class="en">进度戳 + 锁</span></h4>
+          <p><b>干嘛的：</b>每步盖戳——阶段｜角色｜产物｜下一步，随时可回放。</p>
+          <p><b>🔒 执行窗口锁：</b>多窗口 / 多人开工前先锁单，防撞车防覆盖。</p>
+        </div>
+        <div class="cell">
+          <h4>台账 × 4<span class="en">账本</span></h4>
+          <p><b>进化日志</b>（每条进化 + 核验方式）· <b>每日日志</b>（含单指标行）· <b>自学日志</b>（每天一题，用回哪）· <b>量化指标卡</b>（L1–L4 指标 + 反 Goodhart）。</p>
+        </div>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span>单据是 <b>P3 的考卷</b>、复盘的证据；台账被 <b>L3 例行</b>每日读写——<b>任务可死可换，账本不死</b>。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S5 L3 自转层 ============ -->
+<section class="slide" id="s5">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker teal">LAYER 03 · cron 定时任务</div>
+      <div class="sec-title">自转层：管「自长」</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">这层是<b>差异化所在</b>：没人盯的时候，它自己复盘、自己学习、自己发现自己死了。</p>
+    <div class="layer-body tint">
+      <div class="grid4 reveal">
+        <div class="cell">
+          <h4>每日复盘<span class="en">20:00</span></h4>
+          <p><b>干嘛的：</b>对账当日——纠正几条、回流几条、有没有欠账（声称写了但没核验的）。</p>
+          <p><b>产出：</b>一行日报单向推给你，不需要你回复。</p>
+        </div>
+        <div class="cell">
+          <h4>晨间成长简报</h4>
+          <p><b>干嘛的：</b>体系健康扫描 + <b>自学一题</b>。</p>
+          <p><b>选题从哪来：</b>昨天的踩坑、你随口的问题、失败模式库里的陌生领域。</p>
+        </div>
+        <div class="cell">
+          <h4>心跳看护<span class="en">dead man's switch</span></h4>
+          <p><b>干嘛的：</b>例行会「静默死亡」——坏了会报错，没跑零痕迹。</p>
+          <p><b>方案：</b>静默 &gt;25h 自动告警；<b>看护者必须独立于被看护者</b>。</p>
+        </div>
+        <div class="cell">
+          <h4>月度双例会</h4>
+          <p><b>归档提案：</b>流水超 30 天列清单，你点头才搬——写操作永远留人拍板。</p>
+          <p><b>指标复盘：</b>趋势 + 观察期裁决，值不值继续培养，看数说话。</p>
+        </div>
+      </div>
+      <div class="hb reveal">
+        <svg width="72" height="26" viewBox="0 0 72 26" fill="none">
+          <path d="M0 13 H20 L25 13 29 5 34 21 38 13 H52 L56 13 59 8 62 18 65 13 H72"
+                stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span><b>三条设计规矩：</b>单向推送与问答分通道 · 任务只读为主、写操作留拍板 · 产出全落文件——<b>任务可死可换，账本不死</b>。</span>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span>例行产出全落 <b>L2 台账</b>；发现体系问题 → 回流 <b>L1 改规矩</b>（提案制，人拍板）。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S6 L4 资产层 ============ -->
+<section class="slide" id="s6">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">LAYER 04 · evolving-agent/</div>
+      <div class="sec-title">资产层：管「带走」</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">前三层长出来的东西，最终要<b>换机不重来、分享不泄密、卸载不留渣</b>。</p>
+    <div class="layer-body">
+      <div class="grid3 reveal">
+        <div class="cell">
+          <h4>迁移手册<span class="en">runbook</span></h4>
+          <p><b>干嘛的：</b>换机照着走——资产在哪、怎么搬、搬完怎么验，附实测踩过的坑清单。</p>
+          <p><b>为什么敢搬：</b>整套体系是纯文件，没有注册表、没有隐藏依赖。</p>
+        </div>
+        <div class="cell">
+          <h4>install.sh<span class="en">一键装 / 卸</span></h4>
+          <p><b>干嘛的：</b>manifest 驱动——装前自动备份、重复执行幂等覆盖。</p>
+          <p><b>红线：</b>卸载<b>只回收本包投放的文件</b>，你养出的数据一个字节不碰。</p>
+        </div>
+        <div class="cell">
+          <h4>纯净发行版<span class="en">evolving-agent</span></h4>
+          <p><b>干嘛的：</b>脱敏空壳骨架——规则是空的，<b>从你自己疼过的地方长</b>。</p>
+          <p><b>用途：</b>给别人 30 分钟装一套自己的；对外分享 / 开源的载体。</p>
+        </div>
+      </div>
+      <div class="hb gold reveal">
+        <span class="mono" style="color:var(--gold); flex:none;">$</span>
+        <span><b>manifest 全程留痕：</b>./install.sh status 随时查看装了什么、卸载会回收什么——先看清单，再动手。</span>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span>打包的是 <b>L1 + L2 + L3 全套</b>；装到新机器，从空档案重新长——<b>资产纯文件，拷贝即迁移</b>。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S7 闭环 ============ -->
+<section class="slide" id="s7">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">CLOSED LOOP</div>
+      <div class="sec-title">串起来：一个会自己收紧的闭环</div>
+      <div class="rule"></div>
+    </div>
+    <div class="cycle-wrap">
+     <div class="cycle-box">
+      <svg class="cycle-svg" width="1440" height="720" viewBox="0 0 1440 720" fill="none">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="#F0B429"/>
+          </marker>
+        </defs>
+        <!-- 底层轨道（缓慢旋转的虚线圈），坐标与节点同一刚性坐标系：圆心(720,360) r=268 -->
+        <g class="spin">
+          <circle cx="720" cy="360" r="268" stroke="rgba(240,180,41,0.18)" stroke-width="1.2" stroke-dasharray="3 9"/>
+        </g>
+        <!-- 三段进度弧 + 顺时针箭头 -->
+        <path d="M720,92 A268,268 0 0 1 952,494" stroke="#F0B429" stroke-width="2" marker-end="url(#arr)" opacity="0.75"/>
+        <path d="M952,494 A268,268 0 0 1 488,494" stroke="#F0B429" stroke-width="2" marker-end="url(#arr)" opacity="0.75"/>
+        <path d="M488,494 A268,268 0 0 1 720,92" stroke="#F0B429" stroke-width="2" marker-end="url(#arr)" opacity="0.75"/>
+      </svg>
+      <div class="cnode reveal"><div class="card"><span class="n">1</span><h5>你提需求</h5><p>只说不满意 · 只在节点拍板</p></div></div>
+      <div class="cnode reveal"><div class="card"><span class="n">2</span><h5>五角色产出</h5><p>P0 挑错 → P1 决策表 → P2 执行 → P3 验收</p></div></div>
+      <div class="cnode reveal"><div class="card"><span class="n">3</span><h5>你打回 · 当场纠正</h5><p>纠正不留聊天记录，当场对号入座</p></div></div>
+      <div class="cnode reveal"><div class="card"><span class="n">4</span><h5>规矩入档案</h5><p>失败模式对号 · 偏好入画像 · 写后回读核验</p></div></div>
+      <div class="cnode reveal"><div class="card"><span class="n">5</span><h5>护栏拦截下一次</h5><p>写前读一域 · 写后 lint 自查 · hooks 拦危险命令</p></div></div>
+      <div class="cnode reveal"><div class="card"><span class="n">6</span><h5>交付更准</h5><p>回到 ①，你少纠正一次</p></div></div>
+      <div class="cycle-core reveal">
+        <div class="big">越用越准</div>
+        <div class="sub">每被纠正一次，就长出一条<b style="color:var(--ink)">拦得住下一次</b>的规矩</div>
+        <div class="pill2">自转层每日对账喂台账 · 月度看数说话</div>
+      </div>
+     </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S7b 效果量化 ============ -->
+<section class="slide" id="s7b">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">METRICS</div>
+      <div class="sec-title">效果怎么量化：四层指标，看数说话</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">培养值不值不靠感觉——四层指标各答一问，<b>L4 闭环层是这套体系的创新位</b>。</p>
+    <div class="layer-body">
+      <div class="grid4 reveal">
+        <div class="cell">
+          <h4>L1 结果层<span class="en">建设值不值</span></h4>
+          <p><b>交付周期分段构成</b>（需求/设计/实现/评审/空档，禁裸总数）· 变更失败率 · 返工率 · 验证成本占比。</p>
+          <p>对标 <b>DORA</b>：Lead Time、Change Failure Rate。</p>
+        </div>
+        <div class="cell">
+          <h4>L2 过程层<span class="en">协作顺不顺</span></h4>
+          <p>单均 <b>review 轮次</b> · 首轮通过率 · <b>干预率</b>（Σ纠正/单数）· 每会话用户消息数。</p>
+          <p>对标 <b>SPACE</b> 与 Copilot 干预率口径。</p>
+        </div>
+        <div class="cell">
+          <h4>L3 投入层<span class="en">跑得省不省</span></h4>
+          <p>月 <b>token 成本</b> · 长会话数（&gt;10h）· 工具错误率。</p>
+          <p>全部自动采集，只看月度趋势不看绝对值。</p>
+        </div>
+        <div class="cell" style="border-color: var(--gold-dim); background: rgba(240,180,41,0.05);">
+          <h4>L4 闭环层<span class="en">创新位</span></h4>
+          <p><b>回流率</b>（沉淀条目/纠正数）· <b>模式命中率</b> · <b>教学递减</b>（用户消息数三月滚动降）。</p>
+          <p>「纠正→规矩」的转化效率——<b>业界无现成对应物</b>。</p>
+        </div>
+      </div>
+      <div class="hb gold reveal">
+        <span class="mono" style="color:var(--gold); flex:none;">!</span>
+        <span><b>反 Goodhart 三条（先于一切指标）：</b>只收自动可采的事实，不设测不到的指标 · <b>只观察不考核</b>——一成目标就会被凑数 · 缺记标缺记，不估数。</span>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span><b>观察期机制：</b>三个月看三指标（用户消息数降 / review 轮次不升 / 同类复发率降）→ 加码 / 维持 / 止损——<b>止损代价低，资产全在文件，可随时重启</b>；月度复盘自动端出，看数说话。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S8b 多渠道 ============ -->
+<section class="slide" id="s8b">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">MULTI-CHANNEL</div>
+      <div class="sec-title">多渠道在场：渠道只是把手</div>
+      <div class="rule"></div>
+    </div>
+    <p class="sec-sub reveal">IM 随手 @ 一句就能派活，手机上也能推进——<b>因为记忆在文件不在会话，渠道随便换，上下文不丢</b>。</p>
+    <div class="layer-body">
+      <div class="grid3 reveal">
+        <div class="cell">
+          <h4>IM 通道<span class="en">飞书等 · 随手 @</span></h4>
+          <p><b>干嘛的：</b>通勤 / 会议间隙派活收活，成果自动送回消息。</p>
+          <p><b>群即需求：</b>每个需求一个群，@ 一句带单号即开工。</p>
+        </div>
+        <div class="cell">
+          <h4>桌面窗口<span class="en">深度工位</span></h4>
+          <p><b>干嘛的：</b>大窗口干重活——四科任流水线的主战场。</p>
+          <p><b>同一套档案：</b>换窗口 / 归档会话，规矩照样在场。</p>
+        </div>
+        <div class="cell">
+          <h4>任何入口<span class="en">将来</span></h4>
+          <p><b>干嘛的：</b>新工具 / 新渠道，接入即用。</p>
+          <p><b>为什么能：</b>上下文锚在档案 + 单据 + 台账，不锚在任何一个渠道里。</p>
+        </div>
+      </div>
+      <div class="layer-link reveal">
+        <span class="lk">↳</span>
+        <span><b>群滚屏会淹，单据不淹：</b>群里 @ 带单号 → 落 progress 戳 → 窗口锁防撞 → 收尾封账——群沉了，账还在，<b>这就是「对话会死，文件不会」在协作上的落地</b>。</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S8 金句 ============ -->
+<section class="slide" id="s8">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">QUOTES</div>
+      <div class="sec-title">分享时最能打的三句</div>
+      <div class="rule"></div>
+    </div>
+    <div class="quotes">
+      <div class="quote reveal">
+        <p>AI 记不住教训不是模型问题，是规矩<em>没有载体</em>——对话会死，文件不会。</p>
+        <div class="from">—— 载体论</div>
+      </div>
+      <div class="quote reveal">
+        <p>我培养的不是助手，是一套<em>越用越准</em>的方法论——它已经能在我看不见的时候自己复盘了。</p>
+        <div class="from">—— 双引擎</div>
+      </div>
+      <div class="quote reveal">
+        <p>每条规矩都必须回答：<em>它拦得住下一次吗？</em>拦不住的，降解成工具；拦得住的，才配留在清单里。</p>
+        <div class="from">—— 准入门槛</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ S9 路线 + 上手 ============ -->
+<section class="slide" id="s9">
+  <div class="canvas">
+    <div class="sec-head reveal">
+      <div class="sec-kicker">ROADMAP &amp; GET STARTED</div>
+      <div class="sec-title">往哪走，怎么开始</div>
+      <div class="rule"></div>
+    </div>
+    <div class="end-body">
+      <div class="road reveal">
+        <div class="stage">
+          <div class="dot">1</div>
+          <h4>站稳<span>接近 · 交付稳定</span></h4>
+          <p>常规需求<b>端到端一次到位</b>：PRD 挑错 → 四件套 → 实现 → 验收，全流程不用返工。</p>
+        </div>
+        <div class="stage">
+          <div class="dot">2</div>
+          <h4>超越<span>写前推演</span></h4>
+          <p>拿到方案先<b>推演一遍</b>，写完再回溯——把 bug 消灭在发生之前，而不是修在之后。</p>
+        </div>
+        <div class="stage">
+          <div class="dot">3</div>
+          <h4>沉淀<span>方法论输出</span></h4>
+          <p>体系长成发行版，<b>别人 30 分钟装走</b>；从个人资产，变成团队和行业的公共品。</p>
+        </div>
+      </div>
+      <div class="foot-steps reveal">
+        <div class="fstep">
+          <div class="n">1</div>
+          <div>
+            <h5>一键装入 <span class="mono">./install.sh install</span></h5>
+            <p>装前自动备份；uninstall 只回收本包文件，干净卸载。</p>
+          </div>
+        </div>
+        <div class="fstep">
+          <div class="n">2</div>
+          <div>
+            <h5>说一句激活词</h5>
+            <p>它自报家门、档案生效——确认人格和机制已经挂载。</p>
+          </div>
+        </div>
+        <div class="fstep">
+          <div class="n">3</div>
+          <div>
+            <h5>立你自己的约 <span class="mono">AGENTS.md ≤ 8 条</span></h5>
+            <p>花 20 分钟换成你团队的约定；别人的坑对你只是噪音。</p>
+          </div>
+        </div>
+      </div>
+      <div class="end-tag reveal">规矩，从自己疼过的地方长出来 &nbsp;·&nbsp; <b>evolving-agent</b></div>
+      <div class="cc reveal">© 2026 · CC BY 4.0 · 本演示可转载、可改编，请保留署名</div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var cur = 0;
+  var m = location.hash.match(/p(\d+)/);
+  if (m) cur = Math.min(total - 1, Math.max(0, parseInt(m[1], 10) - 1));
+
+  /* 闭环页节点按圆周布置（刚性盒 1440×720，圆心 720,360 · 半径 268，与 SVG 同坐标系） */
+  (function layoutCycle() {
+    var nodes = document.querySelectorAll('#s7 .cnode');
+    var cx = 720, cy = 360, r = 268;
+    for (var i = 0; i < nodes.length; i++) {
+      var a = (-90 + i * 60) * Math.PI / 180;
+      nodes[i].style.left = (cx + r * Math.cos(a)) + 'px';
+      nodes[i].style.top = (cy + r * Math.sin(a)) + 'px';
+    }
+  })();
+
+  /* 当前页内容等比缩放（1600×900 设计稿 → 任意屏幕 / 投影仪） */
+  function fit() {
+    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 900);
+    var c = slides[cur].querySelector('.canvas');
+    if (c) c.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+  }
+
+  /* 翻页：切页 + 重放入场动画 + 进度条 + hash */
+  function go(n) {
+    if (n < 0 || n >= total || n === cur) return;
+    document.body.classList.add('paged');
+    slides[cur].classList.remove('cur');
+    var olds = slides[cur].querySelectorAll('.reveal.in');
+    for (var i = 0; i < olds.length; i++) olds[i].classList.remove('in');
+    cur = n;
+    slides[cur].classList.add('cur');
+    history.replaceState(null, '', '#p' + (cur + 1));
+    document.getElementById('hud').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('bar').style.width = ((cur + 1) / total * 100) + '%';
+    fit();
+    if (!document.documentElement.classList.contains('no-anim')) {
+      var els = slides[cur].querySelectorAll('.reveal');
+      for (var j = 0; j < els.length; j++) {
+        (function (el, k) { setTimeout(function () { el.classList.add('in'); }, 100 + k * 90); })(els[j], j);
+      }
+    }
+  }
+
+  function init() {
+    slides[cur].classList.add('cur');
+    document.getElementById('hud').textContent = (cur + 1) + ' / ' + total;
+    document.getElementById('bar').style.width = ((cur + 1) / total * 100) + '%';
+    fit();
+    if (!document.documentElement.classList.contains('no-anim')) {
+      var els = slides[cur].querySelectorAll('.reveal');
+      for (var j = 0; j < els.length; j++) {
+        (function (el, k) { setTimeout(function () { el.classList.add('in'); }, 100 + k * 90); })(els[j], j);
+      }
+    }
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Down') { e.preventDefault(); go(cur + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Up') { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(total - 1);
+  });
+  document.addEventListener('click', function (e) {
+    if (e.clientX > window.innerWidth / 2) go(cur + 1); else go(cur - 1);
+  });
+  window.addEventListener('resize', fit);
+  init();
+})();
+</script>
+</body>
+</html>
