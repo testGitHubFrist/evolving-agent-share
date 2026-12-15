@@ -1,82 +1,57 @@
-# evolving-agent · 会自己进化的 AI 编程助手
+# evolving-agent
 
-![P1 开场](images/p1.png)
+## Conversations die. Files don't.
 
-> 你的 AI 助手是不是**同样的错犯第二次**？你纠正过它，它当时改了，新开一个会话又原样再来。
->
-> 根因不是模型笨，是**教训没有载体**——纠正留在对话里，对话会死，文件不会。
->
-> 这套方法论把每一次"打回"固化成一条**拦得住下一次**的规矩，让 AI 助手从"每次都像新人"变成"越用越准的老手"。
+**English** | [中文版](README.zh-CN.md)
 
-下面是十一页演讲的逐页速览（下载 `keynote.html` 可看翻页动画版）。
+![opening slide](images/p1.png)
 
-## P2 · 架构总览：分四层，每层有什么
+Your AI coding assistant keeps making the **same mistake**. You corrected it last week — it apologized, fixed it, even thanked you. New session, same mistake again.
 
-![P2 架构总览](images/p2.png)
+It's not a model problem. It's a **carrier problem**: your corrections live in the conversation, and conversations die.
 
-## P3 · L1 个人层：一支虚拟团队
+This is a methodology for turning every correction into a file-backed rule that **intercepts the next occurrence** — so the assistant goes from "a new hire every session" to "sharper with every correction."
 
-总调度带四个科任（P0 需求审查 → P1 设计 → P2 实现 → P3 验收），外加档案库与护栏——人格与机制都住在这层。
+## The Three Pillars
 
-![P3 个人层](images/p3.png)
-
-## P4 · L2 工作区层：每单留下证据
-
-常驻约定、openspec 四件套、进度戳+窗口锁、四本台账——对话丢了，单据还在。
-
-![P4 工作区层](images/p4.png)
-
-## P5 · L3 自转层：没人盯也在长
-
-每日复盘、晨间简报+自学一题、心跳看护（静默 >25h 告警）、月度双例会。
-
-![P5 自转层](images/p5.png)
-
-## P6 · L4 资产层：换机不重来
-
-迁移手册、一键装/卸、纯净发行版——资产是纯文件，拷贝即迁移。
-
-![P6 资产层](images/p6.png)
-
-## P7 · 闭环：每转一圈，少纠正一次
-
-提需求 → 产出 → 打回 → 规矩入档案 → 护栏拦截下一次 → 交付更准——中心只有三个字：越用越准。
-
-![P7 闭环](images/p7.png)
-
-## P8 · 效果量化：四层指标，看数说话
-
-L4 闭环层（回流率/模式命中率/教学递减）是这套体系的创新位；三条铁律先于一切指标——只观察不考核，防凑数。
-
-![P8 指标](images/p8.png)
-
-## P9 · 多渠道在场：渠道只是把手
-
-IM 随手 @、桌面深干、将来任何入口——上下文锚在档案+单据，不锚在渠道，换渠道不丢上下文。
-
-![P9 多渠道](images/p9.png)
-
-## P10 · 三句最能打的话
-
-![P10 金句](images/p10.png)
-
-## P11 · 路线与上手：30 分钟装一套自己的
-
-![P11 路线与上手](images/p11.png)
-
-## 附 · 一图流（单页海报）
-
-![单页海报](images/poster-full.png)
-
-## 材料文件
-
-| 文件 | 用法 |
+| Pillar | What it means |
 |---|---|
-| `keynote.html` | 十一页演讲 Keynote——浏览器打开，`⌘⇧F` 全屏，`← →` 翻页（点击左右半屏也可以） |
-| `poster.html` | 单页架构海报（挂图/一屏总览） |
+| **Rules with carriers** | Every correction lands in one of three carriers: a **pattern archive** (read before writing), **guardrails** (hooks + lint, enforced after writing), or **standing directives** (auto-injected every session, hard-capped at 8) |
+| **Dual engines** | *Passive:* you push back → the rule gets filed → the guardrail blocks the next one. *Active:* it reviews itself daily, self-studies one topic a day, and alarms when its own routines silently die (dead man's switch, >25h) |
+| **Everything verifiable** | "Written" means read-back verified. Every task leaves a paper trail: decision tables, progress stamps with window locks, four ledgers |
 
-> GitHub 不直接渲染 HTML，下载到本地打开即可；想在线预览的话，仓库 Settings → Pages 开启后即可直链访问。
+## Four Layers
+
+![architecture overview](images/p2.png)
+
+L1 personal (personality + mechanisms) · L2 workspace (evidence + ledgers) · L3 autopilot (grows while nobody watches) · L4 assets (pure files, copy-to-migrate). The deck walks through each layer, one slide per layer.
+
+## The Loop
+
+![the loop](images/p7.png)
+
+Request → deliver → pushback → rule filed → guardrail intercepts the next one → sharper delivery. **Every turn around the loop, one less correction from you.**
+
+## What makes it different
+
+- **Closed-loop metrics nobody else tracks** — the industry measures AI *output*; this measures whether your *corrections stick*: rule-reflow rate (corrections → rules), pattern-hit rate, teaching decay
+- **Runs while you sleep** — daily retro, morning self-study briefing, and a heartbeat watchdog that catches routines dying silently
+- **Anti-Goodhart by design** — metrics observe, never target; no numbers to game
+- **Channel-agnostic** — context lives in files, not sessions: ping it from chat, work in the IDE, switch tools without losing anything
+
+## What's in this repo
+
+| File | |
+|---|---|
+| `keynote.html` | 11-slide deck — open in a browser, `⌘⇧F` for fullscreen, arrow keys to navigate |
+| `poster.html` | one-page architecture poster |
+
+> GitHub doesn't render raw HTML — download and open locally. Slides are in Chinese; the diagrams are language-agnostic. An English deck is on the roadmap.
+
+## Status
+
+v0.1 — share edition. The full toolkit (installer, templates, lint rules, autopilot configs — clone and go) is being prepared for release.
 
 ## License
 
-© 2026 · CC BY 4.0 —— 可转载、可改编，请保留署名。
+© 2026 · CC BY 4.0 — share and adapt with attribution.
